@@ -120,6 +120,7 @@ main{max-width:1080px;margin:0 auto;padding:0 16px 40px}
 .gplay p{margin:0 0 10px}
 .gplayer{position:relative;aspect-ratio:16/9;border:1px solid var(--line2);border-radius:var(--r-md);overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#1b2a44,#05070b 70%)}
 .gplayer iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+@media (max-width:640px){ .gplayer{aspect-ratio:9/16;max-height:78vh;margin:0 auto} }
 .gwatch{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;background:transparent;color:var(--ivory);font:700 17px var(--font-body);cursor:pointer}
 .gpi{position:relative;width:58px;height:58px;flex:none;border-radius:50%;background:var(--gold-metal);box-shadow:0 10px 30px #000a;transition:transform .2s}
 .gpi::after{content:"";position:absolute;left:23px;top:18px;border-left:18px solid #1a1205;border-top:11px solid transparent;border-bottom:11px solid transparent}

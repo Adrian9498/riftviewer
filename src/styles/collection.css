@@ -148,6 +148,12 @@
   .codet{grid-template-columns:1fr}
   .codet>img{max-width:220px;margin:0 auto}
   .csguide{top:34%}
+  /* búsqueda a lo ancho, Todas/Tengo/Me faltan en un renglón y los tres menús abajo */
+  #collb .dbrow #coQ{flex:1 1 100%;min-width:0}
+  #collb .dbrow .seg{flex:1 1 100%;display:flex}
+  #collb .dbrow .seg button{flex:1}
+  #collb .dbrow select{flex:1 1 30%;min-width:0}
+  #collb .dbrow #coCount{flex-basis:100%}
 }
 
 /* precios (TCGplayer) */

@@ -495,6 +495,9 @@ body.gated{overflow:hidden}
 .credits.cscred{margin:8px 0 0;font-size:10.5px;opacity:.8}
 .pvia{font-weight:400;color:var(--muted)}
 
+/* un botón oculto se queda oculto aunque otro estilo le ponga display (p. ej. "Guardar en mis mazos" en el teléfono) */
+.btn[hidden]{display:none!important}
+
 /* ---------- partida en el teléfono ---------- */
 .sheetbar{display:none}
 @media (max-width:760px){
