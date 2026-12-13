@@ -1,5 +1,6 @@
 // Datos de cartas para las guías, sacados del catálogo de OpenRift (public/openrift-catalog.json) al compilar.
 import type { GuideCardInfo } from './render';
+import { printingImg } from '../data/cardimg';
 
 interface Cat {
   cards: Record<string, { name: string; types?: string[]; superTypes?: string[]; domains?: string[]; tags?: string[]; energy?: number | null }>;
@@ -25,7 +26,7 @@ export function guideCards(cat: Cat): Map<string, GuideCardInfo> {
     const k = cardKey(c.name);
     const prev = out.get(k);
     if (prev && prev.s >= s) continue;
-    out.set(k, { name: c.name.replace(/’/g, "'"), code: p.shortCode.toUpperCase(), img: `https://openrift.app/media/cards/${img}-400w.webp`, type: (c.types || [])[0] || '', energy: typeof c.energy === 'number' ? c.energy : null, s });
+    out.set(k, { name: c.name.replace(/’/g, "'"), code: p.shortCode.toUpperCase(), img: printingImg(p.shortCode, img), type: (c.types || [])[0] || '', energy: typeof c.energy === 'number' ? c.energy : null, s });
   }
   return out;
 }

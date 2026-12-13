@@ -3,7 +3,8 @@
 //   español  /es/guides/ y /es/guides/<leyenda>/
 // El archivo HTML de cada página es solo un marcador (<!--guide-page-->): aquí se escribe el documento
 // completo, con <head> para buscadores (hreflang, Open Graph, datos estructurados) y el artículo.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { setHostedImages } from '../data/cardimg';
 import { resolve } from 'node:path';
 import { cardKey, guideCards, legendNames } from './catalog';
 import { GUIDES } from './index';
@@ -17,6 +18,9 @@ const json = (o: unknown) => `<script type="application/ld+json">${JSON.stringif
 let cache: { find: CardFinder; legends: ReturnType<typeof legendNames> } | null = null;
 export function catalog(root = process.cwd()) {
   if (cache) return cache;
+  // imágenes propias (de Riot) con dirección completa: también son la imagen al compartir (Open Graph)
+  const hosted = resolve(root, 'public/card-images.json');
+  if (existsSync(hosted)) setHostedImages(JSON.parse(readFileSync(hosted, 'utf8')), SITE + '/');
   const cat = JSON.parse(readFileSync(resolve(root, 'public/openrift-catalog.json'), 'utf8'));
   const cards = guideCards(cat);
   cache = { find: (name: string) => cards.get(cardKey(name)), legends: legendNames(cat) };

@@ -8,6 +8,9 @@ import { artSignature, sigToB64 } from '../src/collection/artsig.ts';
 const raiz = new URL('../public/', import.meta.url);
 const cat = JSON.parse(await readFile(new URL('openrift-catalog.json', raiz), 'utf8'));
 const destino = new URL('art-sigs.json', raiz);
+// imágenes propias (de Riot, npm run imagenes): la huella sale de la misma imagen que muestra la app
+let propias = { codes: {}, src: {} };
+try { propias = JSON.parse(await readFile(new URL('card-images.json', raiz), 'utf8')); } catch { /* sin imágenes propias: todo sale de OpenRift */ }
 
 // una imagen por código (la de acabado normal si hay), y los grupos de códigos con el mismo número
 const img = new Map(), grupos = new Map();
@@ -29,13 +32,19 @@ try { previas = JSON.parse(await readFile(destino, 'utf8')); } catch { /* primer
 const out = { v: 2, ids: {}, sigs: {} };
 let hechas = 0, nuevas = 0, fallas = 0;
 async function una(code) {
-  const id = img.get(code);
+  const propia = propias.codes?.[code];
+  const id = propia ? 'riot:' + propias.src[code] : img.get(code);
   // si la imagen no cambió, se reusa la huella anterior
   if (previas.v === 2 && previas.ids?.[code] === id && previas.sigs?.[code]) { out.ids[code] = id; out.sigs[code] = previas.sigs[code]; hechas++; return; }
   try {
-    const res = await fetch(`https://openrift.app/media/cards/${id}-400w.webp`);
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const { data, info } = await sharp(Buffer.from(await res.arrayBuffer())).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    let buf;
+    if (propia) buf = await readFile(new URL('cards/' + propia, raiz));
+    else {
+      const res = await fetch(`https://openrift.app/media/cards/${id}-400w.webp`);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      buf = Buffer.from(await res.arrayBuffer());
+    }
+    const { data, info } = await sharp(buf).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
     out.ids[code] = id; out.sigs[code] = sigToB64(artSignature(data, info.width, info.height));
     hechas++; nuevas++;
   } catch (e) { fallas++; console.warn(`  ${code}: ${e.message}`); }

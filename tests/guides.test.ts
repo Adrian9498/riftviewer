@@ -68,7 +68,8 @@ describe.each(GUIDES)('guía de $short', g => {
     expect(html.match(/<h1>/g)).toHaveLength(1);
     // las tablas del core salen una sola vez
     expect(html.split('id="' + (lang === 'es' ? 'es-' : '') + 'lists"')).toHaveLength(2);
-    expect(html).toContain('og:image" content="https://openrift.app/');
+    // la imagen al compartir es la carta de la leyenda: la propia (de Riot) si se generó con npm run imagenes, si no la de OpenRift
+    expect(html).toMatch(/og:image" content="https:\/\/(riftviewer\.com\/cards\/|openrift\.app\/)/);
     expect(html).toContain('<script type="module" src="/src/guides/main.ts"></script>');
     expect(html).not.toContain('<!--guide-');
     const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1]);

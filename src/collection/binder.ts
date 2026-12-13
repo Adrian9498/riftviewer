@@ -1,6 +1,7 @@
 // Carpeta pública: la foto de tu colección que se publica y se hojea como una carpeta de 9 cartas por hoja.
 // Puro (sin DOM ni red) para poder probarlo. La foto lleva nombre e imagen de cada carta: la página de la carpeta
 // no necesita cargar el catálogo.
+import { hostedImg } from '../data/cardimg';
 import type { CardSet, Collection, Printing } from './model';
 
 /** Una carta en la carpeta: impresión, acabado y copias. */
@@ -19,8 +20,8 @@ export type BinderMode = 'all' | 'special';
 
 export const PER_PAGE = 9;
 const IMG = /\/media\/cards\/([^/]+?)-\d+w\.webp$/;
-/** URL de la imagen a partir del id guardado (OpenRift solo publica el tamaño de 400 px). */
-export const binderImg = (id: string) => id ? `https://openrift.app/media/cards/${id}-400w.webp` : '';
+/** URL de la imagen: la propia (de Riot) por código si la hay; si no, la de OpenRift por el id guardado (solo publica 400 px). */
+export const binderImg = (id: string, code?: string) => hostedImg(code) || (id ? `https://openrift.app/media/cards/${id}-400w.webp` : '');
 /** ¿Es especial? (arte alterno, firmada, foil o metal, o rareza épica o mayor) */
 export const isSpecial = (x: Pick<BinderCard, 'v' | 'f' | 'r'>) =>
   x.v !== 'Normal' || x.f !== 'normal' || ['Epic', 'Showcase', 'Ultimate'].includes(x.r);

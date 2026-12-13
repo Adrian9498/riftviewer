@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit && tsc -p supabase/functions/tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "catalogo": "node scripts/actualizar-openrift.mjs && node scripts/firmas-arte.mjs",
+    "catalogo": "node scripts/actualizar-openrift.mjs && npm run imagenes && node scripts/firmas-arte.mjs",
+    "imagenes": "node --env-file-if-exists=.env.local scripts/imagenes-riot.mjs",
     "typecheck:functions": "tsc -p supabase/functions/tsconfig.json",
     "firmas": "node scripts/firmas-arte.mjs"
   },

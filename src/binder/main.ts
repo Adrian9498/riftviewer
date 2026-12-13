@@ -3,6 +3,7 @@ import './binder.css';
 import '../i18n/i18n.css';
 import { LANG, locale, t, wireLangSwitch } from '../i18n/i18n';
 import { startDomTranslation } from '../i18n/dom';
+import { setHostedImages } from '../data/cardimg';
 import { binderImg, binderPages, binderSummary, isSpecial, PER_PAGE, type BinderCard } from '../collection/binder';
 import { fetchBinder, type PublicBinder } from '../cloud/binder';
 import { cloudEnabled } from '../cloud/client';
@@ -26,7 +27,7 @@ function pocket(c: BinderCard | undefined, k: number) {
   if (!c) return '<div class="bvpk empty" aria-hidden="true"></div>';
   const t = tags(c);
   return `<button class="bvpk${c.f !== 'normal' ? ' foil' : ''}" data-k="${k}" title="${esc(c.nm)}">
-    <img src="${esc(binderImg(c.i))}" alt="${esc(c.nm)}" loading="lazy" decoding="async">
+    <img src="${esc(binderImg(c.i, c.c))}" alt="${esc(c.nm)}" loading="lazy" decoding="async">
     ${c.f !== 'normal' ? '<i class="bvshine" aria-hidden="true"></i>' : ''}
     ${t.length ? `<em>${esc(t.join(' · '))}</em>` : ''}${c.n > 1 ? `<b>×${c.n}</b>` : ''}</button>`;
 }
@@ -62,7 +63,7 @@ function renderSummary() {
   $('#bvWhen').textContent = `Actualizada el ${when}`;
   $('#bvBest').innerHTML = sum.best.length ? `<h2>Las joyas</h2><div class="bvbest">${sum.best.map(({ card, price: p }) => {
     const k = b.data.cards.indexOf(card);
-    return `<button class="bvjewel${card.f !== 'normal' ? ' foil' : ''}" data-all="${k}"><img src="${esc(binderImg(card.i))}" alt="${esc(card.nm)}" loading="lazy">${card.f !== 'normal' ? '<i class="bvshine" aria-hidden="true"></i>' : ''}<span><b>${esc(card.nm)}</b><small>${money(p)}${tags(card).length ? ' · ' + esc(tags(card).join(' · ')) : ''}</small></span></button>`;
+    return `<button class="bvjewel${card.f !== 'normal' ? ' foil' : ''}" data-all="${k}"><img src="${esc(binderImg(card.i, card.c))}" alt="${esc(card.nm)}" loading="lazy">${card.f !== 'normal' ? '<i class="bvshine" aria-hidden="true"></i>' : ''}<span><b>${esc(card.nm)}</b><small>${money(p)}${tags(card).length ? ' · ' + esc(tags(card).join(' · ')) : ''}</small></span></button>`;
   }).join('')}</div>` : '';
 }
 
@@ -77,7 +78,7 @@ function zoom(c: BinderCard | undefined) {
   const z = $('#bvZoom');
   if (!c) { z.hidden = true; z.innerHTML = ''; return; }
   const p = price(c), t = tags(c);
-  z.innerHTML = `<div class="bvzbox"><div class="bvzimg${c.f !== 'normal' ? ' foil' : ''}"><img src="${esc(binderImg(c.i))}" alt="${esc(c.nm)}">${c.f !== 'normal' ? '<i class="bvshine" aria-hidden="true"></i>' : ''}</div>
+  z.innerHTML = `<div class="bvzbox"><div class="bvzimg${c.f !== 'normal' ? ' foil' : ''}"><img src="${esc(binderImg(c.i, c.c))}" alt="${esc(c.nm)}">${c.f !== 'normal' ? '<i class="bvshine" aria-hidden="true"></i>' : ''}</div>
     <div class="bvzinfo"><h3>${esc(c.nm)}</h3><p>${esc([c.c, c.r, ...t].filter(Boolean).join(' · '))}</p>
     <dl><dt>Copias</dt><dd>${c.n}</dd>${p != null ? `<dt>Precio</dt><dd>${money(p)} c/u</dd>` : ''}</dl>
     <button class="bvzx" data-zx>Cerrar</button></div></div>`;
@@ -109,7 +110,9 @@ async function main() {
   const state = (t: string) => { $('#bv').innerHTML = `<p class="bvstate">${t}</p>`; };
   if (!cloudEnabled) return state('Esta página no está configurada.');
   if (!slug) return state('Falta el enlace de la carpeta. Pídele a su dueño que te lo comparta de nuevo.');
-  try { S.b = await fetchBinder(slug); } catch (e) { return state('No se pudo abrir la carpeta. Revisa tu conexión e inténtalo otra vez.'); }
+  // la lista de imágenes propias va junto con la carpeta; sin ella se usan las de OpenRift
+  const hosted = fetch('../card-images.json').then(r => r.ok ? r.json() : null).then(l => setHostedImages(l, '../')).catch(() => {});
+  try { S.b = await fetchBinder(slug); await hosted; } catch (e) { return state('No se pudo abrir la carpeta. Revisa tu conexión e inténtalo otra vez.'); }
   if (!S.b) return state('Esta carpeta no existe o su dueño dejó de publicarla.');
   shell();
   latestPrices().then(p => { if (p) { S.prices = p.prices; renderSummary(); } }).catch(() => {});

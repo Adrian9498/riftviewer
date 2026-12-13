@@ -31,9 +31,23 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
-      # el catálogo de OpenRift y las huellas del arte no se versionan: se generan en cada publicación
-      - name: Descargar el catálogo de cartas y calcular las huellas del arte
+      # las imágenes de cartas propias (de la API de Riot) se guardan entre publicaciones: solo se bajan las nuevas
+      - name: Recuperar las imágenes de cartas ya convertidas
+        uses: actions/cache@v4
+        with:
+          path: |
+            public/cards
+            public/card-images.json
+            public/art-sigs.json
+          key: cartas-${{ github.run_id }}
+          restore-keys: cartas-
+
+      # el catálogo de OpenRift, las imágenes de Riot y las huellas del arte no se versionan: se generan en cada publicación
+      # sin el secreto RIOT_API_KEY (o si la clave caducó) se salta las imágenes de Riot y la app usa las de siempre
+      - name: Descargar el catálogo de cartas, las imágenes y calcular las huellas del arte
         run: npm run catalogo
+        env:
+          RIOT_API_KEY: ${{ secrets.RIOT_API_KEY }}
 
       - name: Pruebas
         run: npm test

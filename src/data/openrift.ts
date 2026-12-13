@@ -1,6 +1,8 @@
 // Catálogo de OpenRift (respaldo para cartas que riftcodex no tiene).
 // Se descarga con `npm run catalogo` a public/openrift-catalog.json.
 
+import { printingImg } from './cardimg';
+
 export interface CardInfo {
   name: string;
   img: string;
@@ -57,7 +59,7 @@ export function buildOpenRiftIndex(cat: OpenRiftCatalog, norm: (s: string) => st
     const c = cards[p.cardId] || {};
     const e: CardInfo = {
       name: c.name || p.printedName || '',
-      img: `https://openrift.app/media/cards/${imageId}-400w.webp`,
+      img: printingImg(p.shortCode, imageId),
       text: cleanText(p.printedRulesText),
       type: (c.types || [])[0] || '',
       slug: c.slug,
@@ -127,7 +129,7 @@ export function openRiftExtraCards(cat: OpenRiftCatalog, norm: (s: string) => st
     const num = code.split('-')[1] || '';
     return {
       name, n: norm(name), type, sup: cap(sups.find(x => x !== 'token')) || null,
-      img: `https://openrift.app/media/cards/${p.images![0].imageId}-400w.webp`,
+      img: printingImg(code, p.images![0].imageId),
       text: cleanText(p.printedRulesText), rich: '',
       e: c.energy ?? null, m: c.might ?? null, pw: c.power ?? null,
       dom: (c.domains || []).filter(d => d !== 'colorless').map(cap), rar: cap(p.rarity), set: code.split('-')[0],

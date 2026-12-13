@@ -2,6 +2,8 @@
 // y de cada acabado (normal, foil, metal…). Las impresiones salen del catálogo de OpenRift,
 // que trae todas las versiones de cada set con su número impreso ("RAD-001/167").
 
+import { printingImg } from '../data/cardimg';
+
 export interface Printing {
   code: string;            // en mayúsculas: "RAD-001", "OGN-007A", "RAD-R01", "RAD-174*"
   name: string;
@@ -62,7 +64,7 @@ export function buildPrintings(cat: RawCatalog): { prints: Printing[]; sets: Car
     const old = by.get(code);
     if (old) {
       if (r.finish && !old.p.finishes.includes(r.finish)) old.p.finishes.push(r.finish);
-      if (img && (score > old.s || !old.p.img)) { old.p.img = `https://openrift.app/media/cards/${img}-400w.webp`; old.s = score; }
+      if (img && (score > old.s || !old.p.img)) { old.p.img = printingImg(code, img); old.s = score; }
       continue;
     }
     // una impresión sin imagen (las Metal Deluxe suelen venir así) solo suma su acabado a otra que sí la tenga
@@ -71,7 +73,7 @@ export function buildPrintings(cat: RawCatalog): { prints: Printing[]; sets: Car
     by.set(code, { s: score, p: {
       code, name: c.name || r.printedName || '', set: parts.set, num: parts.num, prefix: parts.prefix, suffix: parts.suffix, total,
       rarity: cap(r.rarity), variant, finishes: r.finish ? [r.finish] : ['normal'], type: cap(type), token,
-      img: `https://openrift.app/media/cards/${img}-400w.webp`,
+      img: printingImg(code, img),
       base: !parts.prefix && !parts.suffix && !token && !r.isSigned && !r.isOvernumbered && !!total && parts.num <= total,
     } });
   }

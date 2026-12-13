@@ -1,6 +1,7 @@
 // Generado a partir de legacy/app.js (sección "cards").
 import { buildOpenRiftIndex, emptyIndex, lookupByCode, openRiftExtraCards } from '../data/openrift';
 import { norm } from '../data/text';
+import { hostedImg, setHostedImages } from '../data/cardimg';
 import { $, API, pub } from './base';
 import { rJump } from './replay-render';
 import { run } from './script-engine';
@@ -51,7 +52,9 @@ export async function loadCards(){
     CARDS=[]; ready();
   }
 }
-export function ready(){ mergeOpenRift(); const rc=CARDS.filter(c=>c.src!=='openrift').length; cache.clear(); setStatus((rc?`${rc} cartas de riftcodex · `:`riftcodex no responde · `)+(OR.byCode.size?`${OR.byCode.size} de OpenRift como respaldo`:'sin OpenRift (ejecuta npm run catalogo)'), 'ok'); BYCODE=null; CATALOG=null; document.dispatchEvent(new Event('rb:cards')); if(app.R){ app.R.layoutKey=''; rJump(app.R.i); } else run(); }
+/** las cartas de riftcodex usan la imagen propia (de Riot, en riftviewer.com/cards/) cuando la hay */
+function useHosted(){ for(const c of CARDS){ const u=hostedImg(c.code); if(u) c.img=u; } }
+export function ready(){ mergeOpenRift(); useHosted(); const rc=CARDS.filter(c=>c.src!=='openrift').length; cache.clear(); setStatus((rc?`${rc} cartas de riftcodex · `:`riftcodex no responde · `)+(OR.byCode.size?`${OR.byCode.size} de OpenRift como respaldo`:'sin OpenRift (ejecuta npm run catalogo)'), 'ok'); BYCODE=null; CATALOG=null; document.dispatchEvent(new Event('rb:cards')); if(app.R){ app.R.layoutKey=''; rJump(app.R.i); } else run(); }
 export let BYCODE=null;
 export function cardByCode(code,name,imageUrl){
   if(!code && (imageUrl || isToken(name))) return withCustom(tokenCard(name,imageUrl), imgKey(code,name), name);
@@ -160,7 +163,12 @@ export function findCardRaw(name){
 }
 
 export function init() {
-  fetch(pub('openrift-catalog.json')).then(r=>r.ok?r.json():null).then(cat=>{
+  // primero la lista de imágenes propias (si no hay, la app sigue con las de OpenRift y riftcodex)
+  const hosted=fetch(pub('card-images.json')).then(r=>r.ok?r.json():null).then(l=>{ setHostedImages(l,'../');
+    // si riftcodex ya había cargado, sus cartas pasan a la imagen propia
+    if(API_DONE && l){ useHosted(); cache.clear(); BYCODE=null; CATALOG=null; document.dispatchEvent(new Event('rb:cards')); }
+  }).catch(()=>{});
+  Promise.all([fetch(pub('openrift-catalog.json')).then(r=>r.ok?r.json():null), hosted]).then(([cat])=>{
     if(!cat) return; OR_CAT=cat; OR=buildOpenRiftIndex(cat,norm); cache.clear(); BYCODE=null;
     if(API_DONE) ready();
     else {
