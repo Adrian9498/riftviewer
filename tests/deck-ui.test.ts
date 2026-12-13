@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-// Prueba de la pantalla del constructor de mazos sobre el index.html real, con un catálogo pequeño de riftcodex.
+// Prueba de la pantalla del constructor de mazos sobre el index.html real, con un catálogo pequeño (como el de Riot).
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { riotCardsJSON } from './riot-fixture';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 const html = readFileSync(resolve(process.cwd(), 'app/index.html'), 'utf8');
@@ -33,7 +34,7 @@ beforeAll(async () => {
   (Element.prototype as any).scrollIntoView = () => {};
   localStorage.clear();
   vi.stubGlobal('fetch', vi.fn(async (url: string) =>
-    String(url).includes('riftcodex') ? { ok: true, json: async () => ({ items, pages: 1 }) } : { ok: false, json: async () => null }));
+    String(url).includes('riot-cards') ? { ok: true, json: async () => riotCardsJSON(items) } : { ok: false, json: async () => null }));
   addEventListener('error', e => errors.push(e.error));
   await import('../src/main');
   await new Promise(r => setTimeout(r, 20));

@@ -40,7 +40,7 @@ src/replay/             (TS estricto) decodificación de replays, traducción de
 src/app/                la interfaz y el render (JavaScript, se irá tipando)
   state.ts              estado compartido entre módulos (app.playing, app.speed, app.token, app.R, app.PCOL)
   base.js utils.js fit.js           utilidades, escala del escenario
-  cards.js custom-images.js         carga de cartas (riftcodex + OpenRift), imágenes propias
+  cards.js custom-images.js         carga de cartas (catálogo de Riot + OpenRift), imágenes propias
   demo.js script-engine.js          guion de ejemplo y mesa del modo guion
   replay.js layout-lanes.js replay-render.js   replays: carga, distribuciones, render y cámara
   export.js clips.js notes.js       exportar video, clips, notas y "adivina la jugada"
@@ -62,4 +62,4 @@ Reglas de los módulos de `src/app`: a nivel superior solo hay declaraciones (ex
 Con un proyecto de Supabase configurado en `.env.local`, la app permite crear cuenta (correo, Google o Discord) y sincroniza marca, sonidos, clips, notas, recientes e imágenes entre PCs. Sin configurarlo, todo funciona en local. Pasos: [docs/supabase.md](docs/supabase.md). Para que quien apoya en Patreon desbloquee su plan: [docs/patreon.md](docs/patreon.md).
 
 ## Datos y créditos
-Datos de cartas: riftcodex y [OpenRift](https://openrift.app). Imágenes y textos de cartas © Riot Games.
+Datos de cartas: API oficial de Riot Games (se baja al publicar con `npm run riot`; necesita `RIOT_API_KEY` en `.env.local` o como secreto de GitHub) y [OpenRift](https://openrift.app). Imágenes y textos de cartas © Riot Games.

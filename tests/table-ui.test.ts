@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { riotCardsJSON } from './riot-fixture';
 
 vi.mock('tesseract.js', () => ({ createWorker: async () => { throw new Error('sin OCR en pruebas'); } }));
 
@@ -33,7 +34,7 @@ beforeAll(async () => {
   localStorage.setItem('rb_proj_deck:m1', JSON.stringify({ id: 'm1', name: 'Diana', legend: null, champion: null, main: {}, runes: {}, battlefields: [], side: {}, updatedAt: 1, notes: 'Mulligan: busca unidades de 2', record: { w: 1, l: 0 } }));
   vi.stubGlobal('fetch', vi.fn(async (url: string) =>
     String(url).includes('openrift-catalog') ? { ok: true, json: async () => catalog }
-      : String(url).includes('riftcodex') ? { ok: true, json: async () => ({ items, pages: 1 }) } : { ok: false, json: async () => null }));
+      : String(url).includes('riot-cards') ? { ok: true, json: async () => riotCardsJSON(items) } : { ok: false, json: async () => null }));
   addEventListener('error', e => errors.push(e.error));
   addEventListener('unhandledrejection', e => errors.push(e.reason));
   await import('../src/main');

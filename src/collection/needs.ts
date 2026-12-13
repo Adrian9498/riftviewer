@@ -47,7 +47,7 @@ export function missingList(needs: Need[]): Need[] {
 
 /**
  * Lista para la "compra masiva" (Mass Entry) de TCGplayer: una carta por renglón, "2 Jinx, Rebel".
- * TCGplayer escribe las leyendas "Evelynn, Agony's Embrace"; riftcodex, "Evelynn - Agony's Embrace".
+ * TCGplayer escribe las leyendas "Evelynn, Agony's Embrace"; el catálogo de Riot, "Evelynn - Agony's Embrace".
  */
 export function tcgplayerList(missing: Need[]): string {
   return missing.map(x => `${x.miss} ${x.name.replace(/\s+-\s+/, ', ')}`).join('\n');

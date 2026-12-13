@@ -2,6 +2,7 @@
 // Tu colección dentro del constructor: cuántas tienes de cada carta, filtro, y la lista de lo que falta para TCGplayer.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { riotCardsJSON } from './riot-fixture';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 const html = readFileSync(resolve(process.cwd(), 'app/index.html'), 'utf8');
@@ -34,7 +35,7 @@ beforeAll(async () => {
   localStorage.setItem('rb_proj_coll:mine', JSON.stringify({ id: 'mine', items: { 'OGN-004': { normal: 1 }, 'OGN-004A': { foil: 1 } }, ts: 1 }));
   localStorage.setItem('rb_prices1', JSON.stringify({ day: '2026-11-14', t: Date.now(), prices: { 'OGN-004': [0.5, 0.4, 1, 0.9, 1], 'OGN-007': [3, 2.5, 5, 4, 2] } }));
   vi.stubGlobal('fetch', vi.fn(async (url: string) =>
-    String(url).includes('riftcodex') ? { ok: true, json: async () => ({ items, pages: 1 }) }
+    String(url).includes('riot-cards') ? { ok: true, json: async () => riotCardsJSON(items) }
       : String(url).includes('openrift-catalog') ? { ok: true, json: async () => catalog } : { ok: false, json: async () => null }));
   addEventListener('error', e => errors.push(e.error));
   await import('../src/main');

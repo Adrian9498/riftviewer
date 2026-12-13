@@ -43,7 +43,8 @@ export const EN: Record<string, string> = {
   'Cargando cartas…': "Loading cards…",
   'Publicidad': "Advertisement",
   'Datos e imágenes de cartas:': "Card data and images:",
-  'Datos de cartas: riftcodex ·': "Card data: riftcodex ·",
+  'Datos de cartas: Riot Games ·': "Card data: Riot Games ·",
+  'Datos e imágenes de cartas: Riot Games y': "Card data and images: Riot Games and",
   'Imágenes de cartas:': "Card images:",
   '· precios: TCGplayer vía': "· prices: TCGplayer via",
   '; precios de TCGplayer vía': "; TCGplayer prices via",
@@ -185,7 +186,7 @@ export const EN: Record<string, string> = {
   'No. Riftviewer es un proyecto de fans y no está afiliado, respaldado ni patrocinado por Riot Games.': "No. Riftviewer is a fan project and is not affiliated with, endorsed or sponsored by Riot Games.",
   'La beta está abierta': "The beta is open",
   'Las primeras 100 personas entran gratis y con todo desbloqueado.': "The first 100 people get in free with everything unlocked.",
-  'Riftviewer es un proyecto de fans y no está afiliado, respaldado ni patrocinado por Riot Games. Riftbound, League of Legends y sus elementos son marcas de Riot Games, Inc. Datos e imágenes de cartas:': "Riftviewer is a fan project and is not affiliated with, endorsed or sponsored by Riot Games. Riftbound, League of Legends and their elements are trademarks of Riot Games, Inc. Card data and images:",
+  'Riftviewer es un proyecto de fans y no está afiliado, respaldado ni patrocinado por Riot Games. Riftbound, League of Legends y sus elementos son marcas de Riot Games, Inc. Datos e imágenes de cartas: Riot Games (API oficial) y': "Riftviewer is a fan project and is not affiliated with, endorsed or sponsored by Riot Games. Riftbound, League of Legends and their elements are trademarks of Riot Games, Inc. Card data and images: Riot Games (official API) and",
   'Riftviewer ·': "Riftviewer ·",
 
   /* ---------- carpeta pública y 404 ---------- */
@@ -1303,9 +1304,8 @@ export const EN: Record<string, string> = {
   'Etiqueta para esta carta (por ejemplo "Silenciada"):': "Tag for this card (for example \"Silenced\"):",
 
   /* ---------- catálogo de cartas ---------- */
-  'riftcodex no respondió': "riftcodex didn't respond",
-  '{0} cartas de riftcodex': "{0} cards from riftcodex",
-  'riftcodex no responde': "riftcodex isn't responding",
+  'sin catálogo de Riot': "no Riot catalog",
+  '{0} cartas de Riot': "{0} cards from Riot",
   '{0} de OpenRift como respaldo': "{0} from OpenRift as a fallback",
   'sin OpenRift (ejecuta npm run catalogo)': "no OpenRift (run npm run catalogo)",
 

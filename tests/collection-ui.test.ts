@@ -30,7 +30,7 @@ beforeAll(async () => {
   localStorage.setItem('rb_prices1', JSON.stringify({ day: '2026-11-14', t: Date.now(), prices: { 'RAD-001': [0.25, 0.1, 1.5, 1.2, 10], 'RAD-004A': [null, null, 3, 2.5, 11] } }));
   vi.stubGlobal('fetch', vi.fn(async (url: string) =>
     String(url).includes('openrift-catalog') ? { ok: true, json: async () => catalog }
-      : String(url).includes('riftcodex') ? { ok: true, json: async () => ({ items: [], pages: 1 }) } : { ok: false, json: async () => null }));
+      : String(url).includes('riot-cards') ? { ok: true, json: async () => ({ cards: [] }) } : { ok: false, json: async () => null }));
   addEventListener('error', e => errors.push(e.error));
   await import('../src/main');
   await new Promise(r => setTimeout(r, 30));

@@ -19,7 +19,7 @@ beforeAll(async () => {
   localStorage.setItem('rb_proj_deck:d2', JSON.stringify({ id: 'd2', name: 'Jinx', legend: null, champion: null, main: {}, runes: {}, battlefields: [], side: {}, updatedAt: 1 }));
   localStorage.setItem('rb_proj_coll:mine', JSON.stringify({ id: 'mine', items: { 'OGN-001': { normal: 3, foil: 1 }, 'OGN-002': { normal: 2 } }, updatedAt: 1 }));
   vi.stubGlobal('fetch', vi.fn(async (url: string) =>
-    String(url).includes('riftcodex') ? { ok: true, json: async () => ({ items: [], pages: 1 }) } : { ok: false, json: async () => null }));
+    String(url).includes('riot-cards') ? { ok: true, json: async () => ({ cards: [] }) } : { ok: false, json: async () => null }));
   addEventListener('error', e => errors.push(e.error));
   await import('../src/main');
   await new Promise(r => setTimeout(r, 30));

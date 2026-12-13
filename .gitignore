@@ -9,6 +9,7 @@ public/openrift-catalog.json
 # huellas del arte para el escáner: se generan con npm run catalogo
 public/art-sigs.json
 
-# imágenes de cartas propias (desde la API de Riot): se generan con npm run imagenes
+# catálogo e imágenes de cartas de la API de Riot: se generan con npm run riot
 public/cards/
 public/card-images.json
+public/riot-cards.json

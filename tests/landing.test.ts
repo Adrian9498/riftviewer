@@ -20,15 +20,16 @@ describe('textos y créditos', () => {
     expect(app).not.toMatch(/riftatlas/i);
     expect(app).toContain('simulador');
   });
-  it('donde hay cartas se acredita a las APIs públicas (Riftcodex, OpenRift y TCGCSV)', () => {
+  it('donde hay cartas se acredita a Riot y a las APIs públicas (OpenRift y TCGCSV)', () => {
     const credits = app.match(/<p class="credits[^"]*">[\s\S]*?<\/p>/g) || [];
     expect(credits.length).toBe(4);                 // inicio, constructor, colección y escáner
     for (const c of credits) {
-      expect(c).toContain('https://riftcodex.com');
+      expect(c).toContain('Riot Games');
       expect(c).toContain('https://openrift.app');
       expect(c).toContain('https://tcgcsv.com');
     }
-    expect(html).toContain('https://riftcodex.com');
+    expect(html).toContain('Riot Games (API oficial)');
+    expect(html + app).not.toContain('riftcodex.com');
   });
 });
 

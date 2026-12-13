@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Mientras riftcodex sigue cargando (puede tardar más de medio minuto), las cartas ya salen de OpenRift:
+// Mientras el catálogo de Riot sigue cargando (conexión lenta), las cartas ya salen de OpenRift:
 // un mazo compartido (por ejemplo el de una guía) tiene leyenda y cartas reconocidas desde el principio.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -16,7 +16,7 @@ beforeAll(async () => {
   (Element.prototype as any).scrollIntoView = () => {};
   localStorage.clear();
   vi.stubGlobal('fetch', vi.fn(async (url: string) => {
-    if (String(url).includes('riftcodex')) return new Promise(() => {});   // riftcodex nunca contesta (aún)
+    if (String(url).includes('riot-cards')) return new Promise(() => {});   // Riot nunca contesta (aún)
     return String(url).includes('openrift-catalog') ? { ok: true, json: async () => catalog } : { ok: false, json: async () => null };
   }));
   addEventListener('error', e => errors.push(e.error));
@@ -24,10 +24,10 @@ beforeAll(async () => {
   await new Promise(r => setTimeout(r, 50));
 });
 
-describe('riftcodex lento', () => {
-  it('las cartas del mazo de la guía de Diana se reconocen por código antes de que llegue riftcodex', async () => {
+describe('catálogo de Riot lento', () => {
+  it('las cartas del mazo de la guía de Diana se reconocen por código antes de que llegue el catálogo de Riot', async () => {
     const { deckCard } = await import('../src/app/cards');
-    // los códigos que salían "no reconocidos" en el mazo de la guía mientras riftcodex cargaba
+    // los códigos que salían "no reconocidos" en el mazo de la guía mientras cargaba el catálogo
     for (const code of ['OGN-103', 'OGN-199', 'SFD-140', 'UNL-150', 'RAD-101', 'UNL-079']) {
       const c = deckCard(code);
       expect(c, code).toBeTruthy();

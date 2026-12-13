@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Si riftcodex no responde, las cartas salen de OpenRift: los mazos siguen teniendo leyenda y campeón y la importación funciona.
+// Si no está el catálogo de Riot (por ejemplo, en local sin clave), las cartas salen de OpenRift: los mazos siguen teniendo leyenda y campeón y la importación funciona.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
@@ -59,7 +59,7 @@ beforeAll(async () => {
   (Element.prototype as any).scrollIntoView = () => {};
   localStorage.clear();
   vi.stubGlobal('fetch', vi.fn(async (url: string) => {
-    if (String(url).includes('riftcodex')) throw new Error('riftcodex caído');
+    if (String(url).includes('riot-cards')) return { ok: false, json: async () => null };   // no se generó
     return String(url).includes('openrift-catalog') ? { ok: true, json: async () => catalog } : { ok: false, json: async () => null };
   }));
   addEventListener('error', e => errors.push(e.error));
@@ -67,7 +67,7 @@ beforeAll(async () => {
   await new Promise(r => setTimeout(r, 50));
 });
 
-describe('riftcodex caído', () => {
+describe('sin catálogo de Riot', () => {
   it('importar una lista completa arma el mazo con leyenda, campeón y todas las cartas', () => {
     ($('#hDecks') as HTMLButtonElement).click();
     ($('#dlImport') as HTMLButtonElement).click();

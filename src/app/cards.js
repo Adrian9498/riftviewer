@@ -2,7 +2,7 @@
 import { buildOpenRiftIndex, emptyIndex, lookupByCode, openRiftExtraCards } from '../data/openrift';
 import { norm } from '../data/text';
 import { hostedImg, setHostedImages } from '../data/cardimg';
-import { $, API, pub } from './base';
+import { $, pub } from './base';
 import { rJump } from './replay-render';
 import { run } from './script-engine';
 import { app } from './state';
@@ -10,51 +10,29 @@ import { app } from './state';
 /* ================= Datos de cartas ================= */
 export let CARDS = [];
 
-/** ¿Ya terminó (bien o mal) la carga de riftcodex? Hasta entonces el catálogo es provisional, solo de OpenRift. */
+/** ¿Ya terminó (bien o mal) la carga del catálogo de Riot? Hasta entonces el catálogo es provisional, solo de OpenRift. */
 let API_DONE=false;
-/** GET con límite de tiempo y un reintento: si riftcodex se queda colgado no deja la app sin cartas. */
-function getJSON(url,ms=30000,tries=2){
-  const ac=new AbortController(), t=setTimeout(()=>ac.abort(),ms);
-  return fetch(url,{signal:ac.signal}).then(r=>{ if(r.ok===false) throw new Error('HTTP '+r.status); return r.json(); }).finally(()=>clearTimeout(t))
-    .catch(e=>{ if(tries>1) return getJSON(url,ms,tries-1); throw e; });
-}
-/** las páginas de riftcodex de a pocas: todas juntas lo vuelven lento (unos 6 s por página en nov 2026) y caen por tiempo */
-async function getPages(urls,at=4){
-  const out=new Array(urls.length); let next=0;
-  const worker=async()=>{ while(next<urls.length){ const i=next++; out[i]=await getJSON(urls[i]); } };
-  await Promise.all(Array.from({length:Math.min(at,urls.length)},worker));
-  return out;
-}
+/**
+ * Las cartas salen del catálogo oficial de Riot, que se arma al publicar (scripts/catalogo-riot.mjs → riot-cards.json)
+ * y se sirve desde el mismo sitio: un solo archivo, sin pedirle nada a Riot ni a nadie más desde el navegador.
+ * Si no está (por ejemplo, en local sin clave de Riot), el catálogo sale completo de OpenRift.
+ */
 export async function loadCards(){
-  // la copia guardada se usa de inmediato aunque sea vieja; si ya pasaron 3 días se actualiza por detrás
-  let c=null; try{ c=JSON.parse(localStorage.getItem('rb_cards4')||'null'); }catch(e){}
-  if(c?.d?.length){ CARDS=c.d; API_DONE=true; ready(); if(Date.now()-c.t < 864e5*3) return; }
+  // copias de cuando las cartas venían de riftcodex: ya no se usan
+  try{ for(const k of ['rb_cards','rb_cards2','rb_cards3','rb_cards4']) localStorage.removeItem(k); }catch(e){}
   try{
-    const first = await getJSON(`${API}/cards?size=100&page=1`);
-    let items = first.items;
-    const rest = await getPages(Array.from({length:first.pages-1},(_,i)=>`${API}/cards?size=100&page=${i+2}`));
-    rest.forEach(p=>items=items.concat(p.items));
-    CARDS = items.map(x=>({
-      name:x.name, n:norm(x.name), type:x.classification.type, sup:x.classification.supertype,
-      img:x.media.image_url, text:x.text.plain||'', rich:x.text.rich||'', e:x.attributes.energy, m:x.attributes.might, pw:x.attributes.power,
-      dom:(x.classification.domain||[]).filter(d=>d!=='Colorless'), rar:x.classification.rarity||'', set:x.set?.set_id||'',
-      alt:!!(x.metadata.alternate_art||x.metadata.signature&&x.classification.type==='Legend'||x.metadata.overnumbered||/\((Signature|Metal|Alternate|Overnumbered)/i.test(x.name)),
-      tags:(x.tags||[]).map(norm), num:x.collector_number,
-      code:(x.riftbound_id||'').split('-').slice(0,2).join('-').toUpperCase()
-    }));
-    try{ localStorage.removeItem('rb_cards'); localStorage.removeItem('rb_cards2'); localStorage.removeItem('rb_cards3'); localStorage.setItem('rb_cards4',JSON.stringify({t:Date.now(),d:CARDS})); }catch(e){}
-    API_DONE=true; ready();
+    const r=await fetch(pub('riot-cards.json'));
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    CARDS=(await r.json()).cards||[];
   }catch(e){
-    console.warn('riftcodex no respondió', e);
-    API_DONE=true;
-    if(c?.d?.length) return;   // se queda la copia guardada
-    // sin riftcodex ni copia: el catálogo sale completo de OpenRift
-    CARDS=[]; ready();
+    console.warn('sin catálogo de Riot', e);
+    CARDS=[];
   }
+  API_DONE=true; ready();
 }
-/** las cartas de riftcodex usan la imagen propia (de Riot, en riftviewer.com/cards/) cuando la hay */
+/** las cartas de Riot usan la imagen propia (de Riot, en riftviewer.com/cards/) cuando la hay */
 function useHosted(){ for(const c of CARDS){ const u=hostedImg(c.code); if(u) c.img=u; } }
-export function ready(){ mergeOpenRift(); useHosted(); const rc=CARDS.filter(c=>c.src!=='openrift').length; cache.clear(); setStatus((rc?`${rc} cartas de riftcodex · `:`riftcodex no responde · `)+(OR.byCode.size?`${OR.byCode.size} de OpenRift como respaldo`:'sin OpenRift (ejecuta npm run catalogo)'), 'ok'); BYCODE=null; CATALOG=null; document.dispatchEvent(new Event('rb:cards')); if(app.R){ app.R.layoutKey=''; rJump(app.R.i); } else run(); }
+export function ready(){ mergeOpenRift(); useHosted(); const rc=CARDS.filter(c=>c.src!=='openrift').length; cache.clear(); setStatus((rc?`${rc} cartas de Riot · `:`sin catálogo de Riot · `)+(OR.byCode.size?`${OR.byCode.size} de OpenRift como respaldo`:'sin OpenRift (ejecuta npm run catalogo)'), 'ok'); BYCODE=null; CATALOG=null; document.dispatchEvent(new Event('rb:cards')); if(app.R){ app.R.layoutKey=''; rJump(app.R.i); } else run(); }
 export let BYCODE=null;
 export function cardByCode(code,name,imageUrl){
   if(!code && (imageUrl || isToken(name))) return withCustom(tokenCard(name,imageUrl), imgKey(code,name), name);
@@ -103,16 +81,16 @@ export function deckCatalog(){
 }
 export function setStatus(t,c){ const s=$('#status'); s.textContent=t; s.className=c||''; }
 
-/* OpenRift: respaldo para cartas que riftcodex no tiene (public/openrift-catalog.json, se genera con "npm run catalogo") */
+/* OpenRift: respaldo para cartas que Riot no tiene (public/openrift-catalog.json, se genera con "npm run catalogo") */
 export let OR=emptyIndex();
 let OR_CAT=null;
 /** catálogo completo de OpenRift (impresiones de cada set), o null si aún no carga */
 export const orCatalog = () => OR_CAT;
-/** suma al catálogo las cartas que solo tiene OpenRift (sets nuevos como Radiance, que riftcodex aún no publica) */
+/** suma al catálogo las cartas que solo tiene OpenRift (promos como T1, K/DA o Secret Garden y versiones que Riot no publica) */
 function mergeOpenRift(){
   if(!OR_CAT) return;
   CARDS=CARDS.filter(c=>c.src!=='openrift');
-  // fuera las variantes de cartas que riftcodex ya tiene ("OGN-095*" si ya está "OGN-095") y los nombres repetidos
+  // fuera las variantes de cartas que Riot ya tiene ("OGN-095*" si ya está "OGN-095") y los nombres repetidos
   const have=new Set(CARDS.map(c=>c.code)), names=new Set(CARDS.map(c=>c.n));
   CARDS=CARDS.concat(openRiftExtraCards(OR_CAT,norm,have).filter(c=>!have.has(c.code.replace(/[A-Z*]+$/,'')) && !names.has(c.n)));
 }
@@ -156,24 +134,24 @@ export function findCardRaw(name){
   };
   let best=null, bs=0;
   for(const c of CARDS){ const s=score(c); if(s>bs){bs=s;best=c;} }
-  // si riftcodex no tiene el nombre exacto pero OpenRift sí, usar OpenRift
+  // si Riot no tiene el nombre exacto pero OpenRift sí, usar OpenRift
   if(bs<100 && OR.byName.has(k)) best=OR.byName.get(k);
   cache.set(k,best);
   return best;
 }
 
 export function init() {
-  // primero la lista de imágenes propias (si no hay, la app sigue con las de OpenRift y riftcodex)
+  // primero la lista de imágenes propias (si no hay, la app sigue con las de OpenRift y la de Riot)
   const hosted=fetch(pub('card-images.json')).then(r=>r.ok?r.json():null).then(l=>{ setHostedImages(l,'../');
-    // si riftcodex ya había cargado, sus cartas pasan a la imagen propia
+    // si Riot ya había cargado, sus cartas pasan a la imagen propia
     if(API_DONE && l){ useHosted(); cache.clear(); BYCODE=null; CATALOG=null; document.dispatchEvent(new Event('rb:cards')); }
   }).catch(()=>{});
   Promise.all([fetch(pub('openrift-catalog.json')).then(r=>r.ok?r.json():null), hosted]).then(([cat])=>{
     if(!cat) return; OR_CAT=cat; OR=buildOpenRiftIndex(cat,norm); cache.clear(); BYCODE=null;
     if(API_DONE) ready();
     else {
-      // mientras riftcodex sigue cargando, OpenRift ya arma el catálogo: los mazos tienen leyenda y cartas desde el principio
-      // (cuando llega riftcodex, ready() rehace CARDS con sus datos y OpenRift vuelve a ser solo el respaldo)
+      // mientras Riot sigue cargando, OpenRift ya arma el catálogo: los mazos tienen leyenda y cartas desde el principio
+      // (cuando llega Riot, ready() rehace CARDS con sus datos y OpenRift vuelve a ser solo el respaldo)
       mergeOpenRift(); CATALOG=null;
       document.dispatchEvent(new Event('rb:cards'));
     }

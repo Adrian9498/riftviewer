@@ -1,7 +1,7 @@
-// Imágenes de cartas propias: salen de la API oficial de Riot al publicar (scripts/imagenes-riot.mjs) y viven en
+// Imágenes de cartas propias: salen de la API oficial de Riot al publicar (scripts/catalogo-riot.mjs) y viven en
 // riftviewer.com/cards/<CÓDIGO>.webp. Pesan ~35 KB y son del mismo sitio, así que el video y el escáner pueden leer sus píxeles.
 // La lista (public/card-images.json) dice qué códigos tienen imagen propia; los demás (promos, versiones que Riot no trae)
-// siguen con la imagen de OpenRift o riftcodex.
+// siguen con la imagen de OpenRift.
 
 export interface HostedImages { v?: string; codes?: Record<string, string> }
 
